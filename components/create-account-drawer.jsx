@@ -16,15 +16,6 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-  DrawerTrigger,
-  DrawerClose,
-} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -36,11 +27,9 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { createAccount } from "@/actions/dashboard";
 import { accountSchema } from "@/app/lib/schema";
-import { useMediaQuery } from "@/hooks/use-media-query";
 
 export function CreateAccountDrawer({ children }) {
   const [open, setOpen] = useState(false);
-  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   const {
     register,
@@ -84,189 +73,137 @@ export function CreateAccountDrawer({ children }) {
     }
   }, [error]);
 
-  const formContent = (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {/* Account Name */}
-      <div className="space-y-1.5">
-        <label
-          htmlFor="name"
-          className="text-xs font-semibold uppercase tracking-wider text-slate-600"
-        >
-          Account Name
-        </label>
-        <div className="relative">
-          <Input
-            id="name"
-            placeholder="e.g. Salary Account, Emergency Fund"
-            className="h-11 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            {...register("name")}
-          />
-        </div>
-        {errors.name && (
-          <p className="text-xs font-medium text-rose-500">
-            {errors.name.message}
-          </p>
-        )}
-      </div>
-
-      {/* Account Type */}
-      <div className="space-y-1.5">
-        <label
-          htmlFor="type"
-          className="text-xs font-semibold uppercase tracking-wider text-slate-600"
-        >
-          Account Type
-        </label>
-        <Select
-          onValueChange={(value) => setValue("type", value)}
-          defaultValue={watch("type")}
-        >
-          <SelectTrigger
-            id="type"
-            className="h-11 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-          >
-            <SelectValue placeholder="Select type" />
-          </SelectTrigger>
-          <SelectContent className="rounded-xl border-slate-200">
-            <SelectItem value="CURRENT" className="rounded-lg">
-              Current
-            </SelectItem>
-            <SelectItem value="SAVINGS" className="rounded-lg">
-              Savings
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        {errors.type && (
-          <p className="text-xs font-medium text-rose-500">
-            {errors.type.message}
-          </p>
-        )}
-      </div>
-
-      {/* Default Account Switch */}
-      <div className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 transition-colors hover:bg-slate-50">
-        <div className="space-y-0.5 pr-4">
-          <label
-            htmlFor="isDefault"
-            className="text-sm font-semibold text-slate-900 cursor-pointer flex items-center gap-1.5"
-          >
-            <CheckCircle2 className="h-4 w-4 text-indigo-600" />
-            Set as Default Account
-          </label>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Automatically preselected for new transactions and budget tracking
-          </p>
-        </div>
-        <Switch
-          id="isDefault"
-          checked={watch("isDefault")}
-          onCheckedChange={(checked) => setValue("isDefault", checked)}
-        />
-      </div>
-
-      {/* Action Buttons (Strictly in-viewport on both desktop and mobile) */}
-      <div className="flex items-center gap-3 pt-3">
-        {isDesktop ? (
-          <DialogClose asChild>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 flex-1 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all font-medium"
-            >
-              Cancel
-            </Button>
-          </DialogClose>
-        ) : (
-          <DrawerClose asChild>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 flex-1 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all font-medium"
-            >
-              Cancel
-            </Button>
-          </DrawerClose>
-        )}
-
-        <Button
-          type="submit"
-          disabled={createAccountLoading}
-          className="h-11 flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium shadow-md shadow-indigo-500/25 transition-all duration-200 active:scale-[0.98]"
-        >
-          {createAccountLoading ? (
-            <span className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Creating...
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5">
-              <PlusCircle className="h-4 w-4" />
-              Create Account
-            </span>
-          )}
-        </Button>
-      </div>
-    </form>
-  );
-
-  // Desktop View: Centered Modal / Dialog
-  if (isDesktop) {
-    return (
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>{children}</DialogTrigger>
-        <DialogContent className="max-w-md w-full rounded-2xl p-6 sm:p-7 bg-white shadow-2xl border border-slate-200/90">
-          <DialogHeader className="mb-4 text-left">
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
-                <Wallet className="h-5 w-5" />
-              </div>
-              <div>
-                <DialogTitle className="text-xl font-bold text-slate-900">
-                  Create New Account
-                </DialogTitle>
-                <DialogDescription className="text-xs text-slate-500 mt-0.5">
-                  Add a new bank account or wallet to track finances
-                </DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-
-          {formContent}
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
-  // Mobile View: Bottom Sheet Drawer with Grab Handle & Safe Scroll
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
-      <DrawerContent className="max-h-[90vh] bg-white rounded-t-3xl border-t border-slate-200 shadow-2xl flex flex-col">
-        {/* Grab Handle */}
-        <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-slate-300 shrink-0" />
-
-        <DrawerHeader className="text-left px-5 pt-3 pb-2 shrink-0">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="max-w-md rounded-2xl p-5 sm:p-7 bg-white shadow-2xl border border-slate-200/90">
+        <DialogHeader className="mb-2 text-left">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
-              <Wallet className="h-4 w-4" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+              <Wallet className="h-5 w-5" />
             </div>
-            <div>
-              <DrawerTitle className="text-lg font-bold text-slate-900">
+            <div className="min-w-0">
+              <DialogTitle className="text-lg sm:text-xl font-bold text-slate-900">
                 Create New Account
-              </DrawerTitle>
-              <DrawerDescription className="text-xs text-slate-500">
-                Add a new account to track your wealth
-              </DrawerDescription>
+              </DialogTitle>
+              <DialogDescription className="text-xs text-slate-500 mt-0.5">
+                Add a new bank account or wallet to track finances
+              </DialogDescription>
             </div>
           </div>
-        </DrawerHeader>
+        </DialogHeader>
 
-        {/* Scrollable form body safely within viewport */}
-        <div className="overflow-y-auto px-5 pb-8 pt-2">
-          {formContent}
-        </div>
-      </DrawerContent>
-    </Drawer>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5">
+          {/* Account Name */}
+          <div className="space-y-1.5 min-w-0">
+            <label
+              htmlFor="name"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Account Name
+            </label>
+            <Input
+              id="name"
+              placeholder="e.g. Salary Account, Emergency Fund"
+              className="h-11 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="text-xs font-medium text-rose-500">
+                {errors.name.message}
+              </p>
+            )}
+          </div>
+
+          {/* Account Type */}
+          <div className="space-y-1.5 min-w-0">
+            <label
+              htmlFor="type"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Account Type
+            </label>
+            <Select
+              onValueChange={(value) => setValue("type", value)}
+              defaultValue={watch("type")}
+            >
+              <SelectTrigger
+                id="type"
+                className="h-11 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <SelectValue placeholder="Select type" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl border-slate-200">
+                <SelectItem value="CURRENT" className="rounded-lg">
+                  Current
+                </SelectItem>
+                <SelectItem value="SAVINGS" className="rounded-lg">
+                  Savings
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.type && (
+              <p className="text-xs font-medium text-rose-500">
+                {errors.type.message}
+              </p>
+            )}
+          </div>
+
+          {/* Default Account Switch */}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 sm:p-4 transition-colors hover:bg-slate-50">
+            <div className="space-y-0.5 min-w-0">
+              <label
+                htmlFor="isDefault"
+                className="text-sm font-semibold text-slate-900 cursor-pointer flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="h-4 w-4 text-indigo-600 shrink-0" />
+                <span>Set as Default Account</span>
+              </label>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Automatically preselected for new transactions and budget tracking
+              </p>
+            </div>
+            <Switch
+              id="isDefault"
+              checked={watch("isDefault")}
+              onCheckedChange={(checked) => setValue("isDefault", checked)}
+              className="shrink-0"
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3 pt-2">
+            <DialogClose asChild>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 flex-1 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all font-medium"
+              >
+                Cancel
+              </Button>
+            </DialogClose>
+
+            <Button
+              type="submit"
+              disabled={createAccountLoading}
+              className="h-11 flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium shadow-md shadow-indigo-500/25 transition-all duration-200 active:scale-[0.98]"
+            >
+              {createAccountLoading ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Creating...
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <PlusCircle className="h-4 w-4" />
+                  Create Account
+                </span>
+              )}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

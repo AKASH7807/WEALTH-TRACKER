@@ -18,9 +18,9 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full">
-      {/* Gradient + glass (includes safe-area-inset-top for mobile WebView/PWA) */}
-      <div className="relative bg-gradient-to-r from-indigo-500 to-violet-400 backdrop-blur-md pt-[env(safe-area-inset-top)] shadow-sm">
-        <nav className="mx-auto flex h-16 sm:h-[70px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-12">
+      {/* Gradient + glass */}
+      <div className="relative bg-gradient-to-r from-indigo-500 to-violet-400 backdrop-blur-md shadow-sm">
+        <nav className="mx-auto flex h-14 sm:h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-12">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <Image
@@ -29,7 +29,7 @@ const Header = () => {
               width={140}
               height={40}
               priority
-              className="h-8 sm:h-9 w-auto object-contain"
+              className="h-7 sm:h-9 w-auto object-contain"
             />
           </Link>
 
@@ -55,11 +55,11 @@ const Header = () => {
           </SignedOut>
 
           {/* Right Section */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* BEFORE LOGIN */}
             <SignedOut>
               <SignInButton forceRedirectUrl="/dashboard">
-                <button className="px-4 sm:px-5 py-1.5 sm:py-2 text-sm font-semibold rounded-full bg-white text-indigo-700 hover:bg-white/90 transition">
+                <button className="px-3.5 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-full bg-white text-indigo-700 hover:bg-white/90 transition">
                   Login
                 </button>
               </SignInButton>
@@ -89,7 +89,7 @@ const Header = () => {
               <UserButton
                 appearance={{
                   elements: {
-                    avatarBox: "w-9 h-9 ring-2 ring-white/40 rounded-full",
+                    avatarBox: "w-8 h-8 sm:w-9 sm:h-9 ring-2 ring-white/40 rounded-full",
                   },
                 }}
               >
@@ -112,7 +112,7 @@ const Header = () => {
               aria-expanded={open}
               className="md:hidden p-1.5 rounded-lg text-white hover:bg-white/10 transition-colors"
             >
-              {open ? <X size={26} /> : <Menu size={26} />}
+              {open ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </nav>

@@ -7,7 +7,7 @@ import { AlertCircle } from "lucide-react"; // modern icon
 
 const NotFound = () => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-70px)] px-4 py-12 text-center bg-gradient-to-b from-indigo-50 to-white">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-56px)] sm:min-h-[calc(100dvh-68px)] px-4 py-12 text-center bg-gradient-to-b from-indigo-50 to-white">
       <div className="flex flex-col items-center gap-4">
         <AlertCircle className="w-20 h-20 text-indigo-500 animate-bounce" />
         <h1 className="text-6xl md:text-7xl font-extrabold text-indigo-700 mb-2">

@@ -4,10 +4,15 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SignedIn, SignedOut } from "@clerk/nextjs";
-import { Button } from "./ui/button";
 import { ArrowRight, Download } from "lucide-react";
 
 const images = ["/banner.jpeg", "/banner2.jpg", "/banner3.jpg", "/banner4.jpg"];
+
+const primaryCtaClasses =
+  "inline-flex items-center justify-center gap-2.5 w-full sm:w-auto sm:min-w-[196px] h-11 sm:h-12 px-6 sm:px-7 rounded-full text-sm sm:text-[15px] font-semibold tracking-tight text-white bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 group";
+
+const secondaryCtaClasses =
+  "inline-flex items-center justify-center gap-2.5 w-full sm:w-auto sm:min-w-[196px] h-11 sm:h-12 px-6 sm:px-7 rounded-full text-sm sm:text-[15px] font-semibold tracking-tight text-slate-700 dark:text-slate-100 bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-700/80 shadow-sm hover:bg-indigo-50/90 hover:text-indigo-700 hover:border-indigo-300 dark:hover:bg-slate-800 dark:hover:text-indigo-300 dark:hover:border-indigo-500/50 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 group";
 
 export function HeroSection() {
   const [current, setCurrent] = useState(0);
@@ -109,58 +114,33 @@ export function HeroSection() {
           analyze, and optimize your spending with real-time insights.
         </p>
 
-        {/* CTA Container with Correct Proportions & Equal Button Sizes */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full max-w-sm sm:max-w-none mx-auto mb-10 sm:mb-12">
+        {/* CTA Container with Balanced Proportions & Clean Hover States */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none mx-auto mb-10 sm:mb-12">
           {/* When User is Logged In -> Go to Dashboard */}
           <SignedIn>
-            <Button
-              asChild
-              size="lg"
-              className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 rounded-full text-base font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 group"
-            >
-              <Link
-                href="/dashboard"
-                className="flex items-center justify-center gap-2 w-full"
-              >
-                <span>Go to Dashboard</span>
-                <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-            </Button>
+            <Link href="/dashboard" prefetch={true} className={primaryCtaClasses}>
+              <span>Go to Dashboard</span>
+              <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
           </SignedIn>
 
           {/* When User is NOT Logged In -> Get Started */}
           <SignedOut>
-            <Button
-              asChild
-              size="lg"
-              className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 rounded-full text-base font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 group"
-            >
-              <Link
-                href="/dashboard"
-                className="flex items-center justify-center gap-2 w-full"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-            </Button>
+            <Link href="/dashboard" prefetch={true} className={primaryCtaClasses}>
+              <span>Get Started</span>
+              <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
           </SignedOut>
 
-          {/* Secondary Direct APK Download Button - Perfectly Matched Proportions */}
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 rounded-full text-base font-bold border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm hover:bg-indigo-600 hover:text-white hover:border-indigo-600 dark:hover:bg-indigo-600 dark:hover:border-indigo-600 text-slate-800 dark:text-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 group"
+          {/* Secondary Direct APK Download Button */}
+          <a
+            href="/wealth-tracker.apk"
+            download="wealth-tracker.apk"
+            className={secondaryCtaClasses}
           >
-            <a
-              href="/wealth-tracker.apk"
-              download="wealth-tracker.apk"
-              className="flex items-center justify-center gap-2 w-full"
-            >
-              <Download className="h-5 w-5 text-slate-500 dark:text-slate-400 group-hover:text-white transition-colors" />
-              <span>Download App</span>
-            </a>
-          </Button>
+            <Download className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 transition-transform duration-200 group-hover:translate-y-0.5" />
+            <span>Download App</span>
+          </a>
         </div>
 
         {/* Dashboard Preview: Mobile Carousel & Desktop 4-Col Grid */}
