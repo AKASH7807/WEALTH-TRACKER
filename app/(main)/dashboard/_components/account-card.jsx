@@ -245,7 +245,7 @@ const AccountCard = ({ account }) => {
                 value={accountName}
                 onChange={(e) => setAccountName(e.target.value)}
                 placeholder="e.g. Salary Account, Emergency Fund"
-                className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3.5 text-sm transition-all focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                className="h-11 w-full min-w-0 rounded-xl border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
                 autoFocus
                 disabled={isSavingName}
               />

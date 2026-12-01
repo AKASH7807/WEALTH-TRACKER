@@ -78,8 +78,8 @@ const MonthlyFinanceInsight = () => {
     };
 
     return (
-        <div className="w-full max-w-md mx-auto bg-white p-6 rounded-2xl shadow-lg border border-gray-100">
-            <h2 className="text-xl font-semibold text-center mb-6">Monthly Finance Insight</h2>
+        <div className="w-full max-w-md mx-auto bg-white p-4 sm:p-6 rounded-2xl shadow-lg border border-gray-100">
+            <h2 className="text-xl font-semibold text-center mb-5 sm:mb-6">Monthly Finance Insight</h2>
 
             {/* Inputs */}
             <div className="space-y-4">
@@ -147,17 +147,17 @@ const MonthlyFinanceInsight = () => {
 
 // Reusable Numeric Input Component
 const NumericInput = ({label, value, onChange}) => (
-    <div>
+    <div className="min-w-0">
         <label className="block text-sm font-medium mb-1">
             {label}</label>
-        <div className="flex items-center border rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-purple-500 transition">
-            <span className="px-3 bg-gray-100 text-gray-600 text-sm">₹</span>
+        <div className="flex items-center border rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-purple-500 transition w-full min-w-0">
+            <span className="px-3 py-2.5 bg-gray-100 text-gray-600 text-sm shrink-0">₹</span>
             <input type="text" inputMode="decimal" placeholder="0"
                 value={value}
                 onChange={
                     (e) => onChange(e.target.value)
                 }
-                className="w-full p-2.5 outline-none text-sm sm:text-base"/>
+                className="w-full min-w-0 flex-1 p-2.5 outline-none text-base sm:text-sm"/>
         </div>
     </div>
 );

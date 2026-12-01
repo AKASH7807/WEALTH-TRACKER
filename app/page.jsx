@@ -128,22 +128,24 @@ export default function Home() {
       </section>
 
       {/* Expense Calculator */}
-      <section className="w-[95%] sm:w-full max-w-5xl mx-auto my-6 sm:my-8 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-2xl shadow-lg border border-indigo-200 transition-all duration-300 hover:shadow-xl">
-        <h2 className="text-2xl sm:text-4xl font-extrabold mb-3 sm:mb-4 text-center text-indigo-700">
-          Your Monthly Finance Overview
-        </h2>
-        <p className="text-center text-indigo-600 mb-4 sm:mb-6 text-sm sm:text-base">
-          Enter your monthly income and expenses to get instant insights and
-          suggestions.
-        </p>
-        <div className="rounded-xl p-3 sm:p-6 md:p-8 transition-all">
-          <MonthlyFinanceInsight />
+      <section className="px-3 sm:px-6 my-6 sm:my-10">
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-2xl shadow-lg border border-indigo-200 transition-all duration-300 hover:shadow-xl">
+          <h2 className="text-2xl sm:text-4xl font-extrabold mb-3 sm:mb-4 text-center text-indigo-700">
+            Your Monthly Finance Overview
+          </h2>
+          <p className="text-center text-indigo-600 mb-4 sm:mb-6 text-sm sm:text-base">
+            Enter your monthly income and expenses to get instant insights and
+            suggestions.
+          </p>
+          <div className="rounded-xl p-1 sm:p-4 md:p-6 transition-all">
+            <MonthlyFinanceInsight />
+          </div>
         </div>
       </section>
 
       {/* Action Section */}
-      <section className="py-10 px-2">
-        <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-violet-600 px-8 py-16 text-center text-white shadow-xl">
+      <section className="py-8 sm:py-12 px-3 sm:px-6">
+        <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-violet-600 px-5 sm:px-8 py-12 sm:py-16 text-center text-white shadow-xl">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <div className="flex flex-nowrap -space-x-3">
               <Image

@@ -36,7 +36,7 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+    <div className="max-w-6xl mx-auto px-1 sm:px-4 lg:px-6 py-2 sm:py-6">
       {/* Heading */}
       <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-center">
         {aboutContent.heading}

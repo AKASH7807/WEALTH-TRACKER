@@ -51,7 +51,7 @@ export function AddTransactionForm({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const editId = searchParams.get("edit");
+  const editId = searchParams.get("edit") || initialData?.id;
 
   const defaultAccountId =
     accounts.find((ac) => ac.isDefault)?.id || accounts[0]?.id || "";
@@ -107,8 +107,22 @@ export function AddTransactionForm({
 
   const onSubmit = async (data) => {
     const formData = { ...data, amount: parseFloat(data.amount) };
-    if (editMode) await transactionFn(editId, formData);
-    else await transactionFn(formData);
+    const result = editMode
+      ? await transactionFn(editId, formData)
+      : await transactionFn(formData);
+
+    if (result && !result.success) {
+      if (result.code === "RATE_LIMIT_EXCEEDED") {
+        toast.warning(result.error, {
+          id: "rate-limit-toast",
+          duration: 5000,
+        });
+      } else {
+        toast.error(result.error || "Could not save transaction. Please try again.", {
+          id: "transaction-error-toast",
+        });
+      }
+    }
   };
 
   const handleScanComplete = (scannedData) => {
@@ -196,35 +210,42 @@ export function AddTransactionForm({
     setShowSuggestions(false);
   };
 
-  if (!isMounted) return null;
+  if (!isMounted) {
+    return (
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
+        <div className="lg:col-span-7 h-[420px] rounded-2xl border border-slate-200/80 bg-white/80 animate-pulse" />
+        <div className="lg:col-span-5 h-[300px] rounded-2xl border border-slate-200/80 bg-white/80 animate-pulse" />
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       {/* Mobile-only Receipt Scanner placed above the form */}
       {!editMode && (
-        <div className="block lg:hidden mb-6">
+        <div className="block lg:hidden mb-5">
           <ReceiptScanner onScanComplete={handleScanComplete} />
         </div>
       )}
 
       {/* Main Grid: Form on Left, Scanner & Preview on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         {/* Left Column: Form Card */}
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="lg:col-span-7 xl:col-span-7 space-y-6"
+          className="lg:col-span-7 xl:col-span-7 w-full min-w-0 space-y-5"
         >
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-sm space-y-5">
-            {/* Row 1: Type & Amount Grid (Aligned 50/50 on desktop, stacked on mobile) */}
+          <div className="w-full min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-6 md:p-7 shadow-sm space-y-5">
+            {/* Row 1: Type & Amount Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Transaction Type */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="h-5 flex items-center justify-between">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Type
                   </label>
                 </div>
-                <div className="h-12 grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
+                <div className="h-12 w-full grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
                   <button
                     type="button"
                     onClick={() => {
@@ -238,7 +259,7 @@ export function AddTransactionForm({
                         : "text-slate-600 hover:text-slate-900"
                     )}
                   >
-                    <TrendingDown className="h-3.5 w-3.5" />
+                    <TrendingDown className="h-3.5 w-3.5 shrink-0" />
                     <span>Expense</span>
                   </button>
 
@@ -255,7 +276,7 @@ export function AddTransactionForm({
                         : "text-slate-600 hover:text-slate-900"
                     )}
                   >
-                    <TrendingUp className="h-3.5 w-3.5" />
+                    <TrendingUp className="h-3.5 w-3.5 shrink-0" />
                     <span>Income</span>
                   </button>
                 </div>
@@ -267,7 +288,7 @@ export function AddTransactionForm({
               </div>
 
               {/* Amount */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="h-5 flex items-center justify-between">
                   <label
                     htmlFor="amount"
@@ -279,16 +300,17 @@ export function AddTransactionForm({
                     INR (₹)
                   </span>
                 </div>
-                <div className="h-12 relative flex items-center rounded-xl border border-slate-200 bg-slate-50/50 px-3 transition-all focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500/20">
-                  <span className="text-lg font-bold text-slate-400 select-none">
+                <div className="h-12 w-full min-w-0 relative flex items-center rounded-xl border border-slate-200 bg-slate-50/50 px-3 transition-all focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500/20">
+                  <span className="text-lg font-bold text-slate-400 select-none shrink-0">
                     ₹
                   </span>
                   <input
                     id="amount"
                     type="number"
                     step="0.01"
+                    inputMode="decimal"
                     placeholder="0.00"
-                    className="w-full bg-transparent pl-2 text-lg sm:text-xl font-bold tracking-tight text-slate-900 placeholder:text-slate-300 focus:outline-none"
+                    className="min-w-0 flex-1 w-full bg-transparent pl-2 text-base sm:text-xl font-bold tracking-tight text-slate-900 placeholder:text-slate-300 focus:outline-none"
                     {...register("amount")}
                   />
                 </div>
@@ -300,10 +322,10 @@ export function AddTransactionForm({
               </div>
             </div>
 
-            {/* Row 2: Account & Category Grid (Identical h-5 label baselines and h-12 inputs) */}
+            {/* Row 2: Account & Category Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Account Field */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="h-5 flex items-center justify-between">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Account
@@ -315,10 +337,18 @@ export function AddTransactionForm({
                   control={control}
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-12 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
-                        <div className="flex items-center gap-2 truncate">
+                      <SelectTrigger className="w-full min-w-0 h-12 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+                        <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
                           <Wallet className="h-4 w-4 text-slate-400 shrink-0" />
-                          <SelectValue placeholder="Select account" />
+                          <span className="truncate block min-w-0 flex-1 text-left">
+                            {selectedAccount ? (
+                              <span className="font-medium text-slate-900">
+                                {selectedAccount.name}
+                              </span>
+                            ) : (
+                              <SelectValue placeholder="Select account" />
+                            )}
+                          </span>
                         </div>
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-slate-200">
@@ -328,11 +358,11 @@ export function AddTransactionForm({
                             value={account.id}
                             className="rounded-lg"
                           >
-                            <div className="flex items-center justify-between w-full gap-3">
-                              <span className="font-medium text-slate-900">
+                            <div className="flex items-center justify-between w-full min-w-0 gap-3">
+                              <span className="font-medium text-slate-900 truncate">
                                 {account.name}
                               </span>
-                              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
                                 ₹{parseFloat(account.balance).toFixed(2)}
                               </span>
                             </div>
@@ -350,7 +380,7 @@ export function AddTransactionForm({
               </div>
 
               {/* Category Field */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="h-5 flex items-center justify-between">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Category
@@ -362,10 +392,12 @@ export function AddTransactionForm({
                   control={control}
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-12 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
-                        <div className="flex items-center gap-2 truncate">
+                      <SelectTrigger className="w-full min-w-0 h-12 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+                        <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
                           <Tag className="h-4 w-4 text-slate-400 shrink-0" />
-                          <SelectValue placeholder="Select category" />
+                          <span className="truncate block min-w-0 flex-1 text-left">
+                            <SelectValue placeholder="Select category" />
+                          </span>
                         </div>
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-slate-200 max-h-64">
@@ -375,14 +407,14 @@ export function AddTransactionForm({
                             value={category.id}
                             className="rounded-lg capitalize"
                           >
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
                               <span
                                 className="h-2.5 w-2.5 rounded-full shrink-0"
                                 style={{
                                   backgroundColor: category.color || "#6366f1",
                                 }}
                               />
-                              <span>{category.name}</span>
+                              <span className="truncate">{category.name}</span>
                             </div>
                           </SelectItem>
                         ))}
@@ -401,7 +433,7 @@ export function AddTransactionForm({
             {/* Row 3: Date & Description Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Date Picker */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="h-5 flex items-center justify-between">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Transaction Date
@@ -414,16 +446,18 @@ export function AddTransactionForm({
                       type="button"
                       variant="outline"
                       className={cn(
-                        "h-12 w-full justify-start rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-sm font-normal transition-all hover:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20",
+                        "h-12 w-full min-w-0 overflow-hidden justify-start rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm font-normal transition-all hover:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20",
                         !watchedDate && "text-muted-foreground"
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4 text-slate-400 shrink-0" />
-                      {watchedDate ? (
-                        format(watchedDate, "PPP")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
+                      <span className="truncate">
+                        {watchedDate ? (
+                          format(watchedDate, "PPP")
+                        ) : (
+                          "Pick a date"
+                        )}
+                      </span>
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent
@@ -449,7 +483,7 @@ export function AddTransactionForm({
               </div>
 
               {/* Description Field */}
-              <div className="space-y-1.5" ref={suggestionsRef}>
+              <div className="space-y-1.5 min-w-0" ref={suggestionsRef}>
                 <div className="h-5 flex items-center justify-between">
                   <label
                     htmlFor="description"
@@ -458,11 +492,11 @@ export function AddTransactionForm({
                     Description
                   </label>
                 </div>
-                <div className="relative">
+                <div className="relative w-full min-w-0">
                   <Input
                     id="description"
                     placeholder="e.g. Supermarket, Netflix, Salary"
-                    className="h-12 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="h-12 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                     autoComplete="off"
                     {...register("description")}
                     onFocus={() => setShowSuggestions(true)}
@@ -506,20 +540,20 @@ export function AddTransactionForm({
             </div>
 
             {/* Row 4: Recurring Transaction Card */}
-            <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 transition-all">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
+            <div className="w-full min-w-0 rounded-xl border border-slate-200/90 bg-slate-50/60 p-3.5 sm:p-4 transition-all">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
                     <Repeat className="h-4 w-4" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="isRecurring"
-                      className="text-sm font-semibold text-slate-900 cursor-pointer"
+                      className="text-sm font-semibold text-slate-900 cursor-pointer block"
                     >
                       Recurring Transaction
                     </label>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 leading-snug">
                       Repeat this entry automatically on a regular schedule
                     </p>
                   </div>
@@ -533,6 +567,7 @@ export function AddTransactionForm({
                       id="isRecurring"
                       checked={field.value}
                       onCheckedChange={field.onChange}
+                      className="shrink-0"
                     />
                   )}
                 />
@@ -540,7 +575,7 @@ export function AddTransactionForm({
 
               {/* Recurring Interval Dropdown */}
               {isRecurring && (
-                <div className="mt-4 pt-3 border-t border-slate-200/80 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="mt-4 pt-3 border-t border-slate-200/80 animate-in fade-in slide-in-from-top-2 duration-200 min-w-0">
                   <div className="h-5 flex items-center justify-between mb-1.5">
                     <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Recurring Frequency
@@ -554,7 +589,7 @@ export function AddTransactionForm({
                         value={field.value}
                         onValueChange={field.onChange}
                       >
-                        <SelectTrigger className="h-12 rounded-xl border-slate-200 bg-white px-3.5 text-sm">
+                        <SelectTrigger className="w-full min-w-0 h-12 rounded-xl border-slate-200 bg-white px-3.5 text-base sm:text-sm">
                           <SelectValue placeholder="Select interval" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200">
@@ -584,7 +619,7 @@ export function AddTransactionForm({
             </div>
 
             {/* Action Buttons: Desktop Inline, Mobile Full-Width */}
-            <div className="flex flex-col-reverse sm:flex-row items-center gap-3 pt-3">
+            <div className="flex flex-col-reverse sm:flex-row items-center gap-3 pt-2">
               <Button
                 type="button"
                 variant="outline"
@@ -616,7 +651,7 @@ export function AddTransactionForm({
         </form>
 
         {/* Right Column: AI Scanner & Real-Time Receipt Preview */}
-        <div className="lg:col-span-5 xl:col-span-5 space-y-6">
+        <div className="lg:col-span-5 xl:col-span-5 w-full min-w-0 space-y-5">
           {/* Desktop AI Receipt Scanner */}
           {!editMode && (
             <div className="hidden lg:block">
@@ -625,17 +660,17 @@ export function AddTransactionForm({
           )}
 
           {/* Live Transaction Preview Card */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-indigo-600" />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <div className="w-full min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Receipt className="h-4 w-4 text-indigo-600 shrink-0" />
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 truncate">
                   Live Preview
                 </span>
               </div>
               <span
                 className={cn(
-                  "px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider",
+                  "px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider shrink-0",
                   watchedType === "EXPENSE"
                     ? "bg-rose-50 text-rose-700 border border-rose-200/70"
                     : "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
@@ -646,13 +681,13 @@ export function AddTransactionForm({
             </div>
 
             {/* Big Amount Display */}
-            <div className="text-center py-3 bg-slate-50/70 rounded-xl border border-slate-100">
+            <div className="text-center py-3 px-2 bg-slate-50/70 rounded-xl border border-slate-100 overflow-hidden">
               <span className="text-xs uppercase font-semibold text-slate-400 block mb-0.5">
                 Transaction Value
               </span>
               <div
                 className={cn(
-                  "text-3xl font-extrabold tracking-tight",
+                  "text-2xl sm:text-3xl font-extrabold tracking-tight break-all",
                   watchedType === "EXPENSE"
                     ? "text-rose-600"
                     : "text-emerald-600"
@@ -670,37 +705,37 @@ export function AddTransactionForm({
 
             {/* Metadata Rows */}
             <div className="space-y-2.5 text-xs">
-              <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Account</span>
-                <span className="font-semibold text-slate-800">
+              <div className="flex justify-between items-center gap-3 py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium shrink-0">Account</span>
+                <span className="font-semibold text-slate-800 truncate text-right">
                   {selectedAccount?.name || "Not selected"}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Category</span>
-                <span className="font-semibold text-slate-800 capitalize">
+              <div className="flex justify-between items-center gap-3 py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium shrink-0">Category</span>
+                <span className="font-semibold text-slate-800 capitalize truncate text-right">
                   {selectedCategory?.name || "Not selected"}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Date</span>
-                <span className="font-semibold text-slate-800">
+              <div className="flex justify-between items-center gap-3 py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium shrink-0">Date</span>
+                <span className="font-semibold text-slate-800 truncate text-right">
                   {watchedDate ? format(watchedDate, "PPP") : "Today"}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Description</span>
-                <span className="font-semibold text-slate-800 truncate max-w-[180px]">
+              <div className="flex justify-between items-center gap-3 py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium shrink-0">Description</span>
+                <span className="font-semibold text-slate-800 truncate text-right max-w-[60%]">
                   {watchedDescription || "—"}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1">
-                <span className="text-slate-500 font-medium">Frequency</span>
-                <span className="font-semibold text-slate-800">
+              <div className="flex justify-between items-center gap-3 py-1">
+                <span className="text-slate-500 font-medium shrink-0">Frequency</span>
+                <span className="font-semibold text-slate-800 truncate text-right">
                   {isRecurring ? "Recurring Schedule" : "One-time"}
                 </span>
               </div>

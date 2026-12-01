@@ -211,7 +211,7 @@ export function AccountChart({ transactions = [] }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 w-full sm:w-auto min-w-0">
           {/* Quick Prev / Next Month stepper */}
           <div className="flex items-center rounded-xl border border-slate-200 bg-white p-0.5 shadow-2xs shrink-0">
             <Button
@@ -236,7 +236,7 @@ export function AccountChart({ transactions = [] }) {
 
           {/* Month / Range Select Dropdown */}
           <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="flex-1 sm:w-[200px] h-9 text-xs sm:text-sm rounded-xl border-slate-200 bg-white">
+            <SelectTrigger className="flex-1 min-w-0 sm:w-[200px] h-9 text-xs sm:text-sm rounded-xl border-slate-200 bg-white">
               <SelectValue placeholder="Select Month / Range" />
             </SelectTrigger>
             <SelectContent className="max-h-72 rounded-xl">
@@ -339,15 +339,15 @@ export function AccountChart({ transactions = [] }) {
             </p>
           </div>
         ) : (
-          <div className="h-[300px]">
+          <div className="h-[260px] sm:h-[300px] w-full">
             <ResponsiveContainer
               width="100%"
               height="100%"
-              fallback={<Skeleton className="h-[300px] w-full rounded-md" />}
+              fallback={<Skeleton className="h-[260px] sm:h-[300px] w-full rounded-md" />}
             >
               <BarChart
                 data={filteredData}
-                margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+                margin={{ top: 10, right: 8, left: -12, bottom: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis

@@ -6,10 +6,19 @@ import {db, runDbTransaction} from "@/lib/prisma";
 import {defaultCategories} from "@/data/categories";
 import {revalidatePath} from "next/cache";
 import {GoogleGenerativeAI} from "@google/generative-ai";
-import aj from "@/lib/arcjet";
+import aj, { DAILY_TRANSACTION_LIMIT } from "@/lib/arcjet";
 import {request} from "@arcjet/next";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
+function formatResetWaitTime(resetSeconds) {
+    const secs = Math.max(0, Math.ceil(Number(resetSeconds) || 0));
+    if (secs < 60) return "in less than a minute";
+    const mins = Math.ceil(secs / 60);
+    if (mins < 60) return `in about ${mins} minute${mins === 1 ? "" : "s"}`;
+    const hours = Math.ceil(mins / 60);
+    return `in about ${hours} hour${hours === 1 ? "" : "s"}`;
+}
 
 const serializeAmount = (obj) => {
     if (!obj) return obj;
@@ -24,38 +33,40 @@ const serializeAmount = (obj) => {
 export async function createTransaction(data) {
     try {
         const {userId} = await auth();
-        if (!userId) 
-            throw new Error("Unauthorized");
+        if (!userId) {
+            return {success: false, error: "Please sign in to add a transaction."};
+        }
 
-        // Get request data for ArcJet
-        const req = await request();
+        // Check per-user daily rate limit via ArcJet (fail open on service errors)
+        if (aj) {
+            try {
+                const req = await request();
+                const decision = await aj.protect(req, { userId });
 
-        // Check rate limit
-        const decision = await aj.protect(req, {
-            userId,
-            requested: 1, // Specify how many tokens to consume
-        });
-
-        if (decision.isDenied()) {
-            if (decision.reason.isRateLimit()) {
-                const {remaining, reset} = decision.reason;
-                console.error({
-                    code: "RATE_LIMIT_EXCEEDED",
-                    details: {
-                        remaining,
-                        resetInSeconds: reset
+                if (decision.isDenied()) {
+                    if (decision.reason.isRateLimit()) {
+                        const waitText = formatResetWaitTime(decision.reason.reset);
+                        return {
+                            success: false,
+                            code: "RATE_LIMIT_EXCEEDED",
+                            error: `You have reached the daily limit of ${DAILY_TRANSACTION_LIMIT} transactions. Please try again ${waitText}.`,
+                        };
                     }
-                });
 
-                throw new Error("Too many requests. Please try again later.");
+                    return {
+                        success: false,
+                        code: "REQUEST_BLOCKED",
+                        error: "Unable to process this transaction right now. Please refresh and try again.",
+                    };
+                }
+            } catch (ajError) {
+                console.warn("ArcJet rate-limit check skipped:", ajError?.message || ajError);
             }
-
-            throw new Error("Request blocked");
         }
 
         const user = await checkUser();
         if (!user) {
-            throw new Error("User not found");
+            return {success: false, error: "User profile not found. Please sign in again."};
         }
 
         const account = await db.account.findUnique({
@@ -66,23 +77,29 @@ export async function createTransaction(data) {
         });
 
         if (!account) {
-            throw new Error("Account not found");
+            return {success: false, error: "Selected account was not found."};
         }
 
-        const currentBalance = typeof account.balance === "number" ? account.balance : (account.balance?.toNumber ? account.balance.toNumber() : Number(account.balance || 0));
         const txAmount = parseFloat(data.amount);
-        if (isNaN(txAmount)) throw new Error("Invalid transaction amount");
+        if (isNaN(txAmount) || txAmount <= 0) {
+            return {success: false, error: "Please enter a valid positive amount."};
+        }
 
-        // Calculate new balance
+        // Calculate balance delta
         const balanceChange = data.type === "EXPENSE" ? -txAmount : txAmount;
-        const newBalance = currentBalance + balanceChange;
 
-        // Create transaction and update account balance
+        // Create transaction and atomically update account balance
         const transaction = await runDbTransaction(async (tx) => {
             const newTransaction = await tx.transaction.create({
                 data: {
-                    ...data,
+                    type: data.type,
                     amount: txAmount,
+                    description: data.description || null,
+                    date: data.date,
+                    accountId: data.accountId,
+                    category: data.category,
+                    isRecurring: Boolean(data.isRecurring),
+                    recurringInterval: data.isRecurring ? data.recurringInterval : null,
                     userId: user.id,
                     nextRecurringDate: data.isRecurring && data.recurringInterval ? calculateNextRecurringDate(data.date, data.recurringInterval) : null
                 }
@@ -93,7 +110,9 @@ export async function createTransaction(data) {
                     id: data.accountId
                 },
                 data: {
-                    balance: newBalance
+                    balance: {
+                        increment: balanceChange
+                    }
                 }
             });
 
@@ -105,7 +124,11 @@ export async function createTransaction(data) {
 
         return {success: true, data: serializeAmount(transaction)};
     } catch (error) {
-        throw new Error(error.message);
+        console.error("createTransaction error:", error);
+        return {
+            success: false,
+            error: "Could not save your transaction. Please try again."
+        };
     }
 }
 
@@ -130,34 +153,50 @@ export async function getTransaction(id) {
 
 export async function updateTransaction(id, data) {
     try {
+        if (!id) {
+            return {success: false, error: "Transaction ID is missing."};
+        }
+
         const user = await checkUser();
-        if (!user) 
-            throw new Error("User not found");
+        if (!user) {
+            return {success: false, error: "User profile not found. Please sign in again."};
+        }
 
-        // Get original transaction to calculate balance change
-        const originalTransaction = await db.transaction.findUnique({
-            where: {
-                id,
-                userId: user.id
-            },
-            include: {
-                account: true
-            }
-        });
+        // Get original transaction and verify target account ownership in parallel
+        const [originalTransaction, targetAccount] = await Promise.all([
+            db.transaction.findUnique({
+                where: {
+                    id,
+                    userId: user.id
+                }
+            }),
+            db.account.findUnique({
+                where: {
+                    id: data.accountId,
+                    userId: user.id
+                }
+            })
+        ]);
 
-        if (!originalTransaction) 
-            throw new Error("Transaction not found");
+        if (!originalTransaction) {
+            return {success: false, error: "Transaction not found."};
+        }
+        if (!targetAccount) {
+            return {success: false, error: "Selected account was not found."};
+        }
 
         // Calculate balance changes
         const origAmount = typeof originalTransaction.amount === "number" ? originalTransaction.amount : (originalTransaction.amount?.toNumber ? originalTransaction.amount.toNumber() : Number(originalTransaction.amount || 0));
         const newAmount = parseFloat(data.amount);
-        if (isNaN(newAmount)) throw new Error("Invalid transaction amount");
+        if (isNaN(newAmount) || newAmount <= 0) {
+            return {success: false, error: "Please enter a valid positive amount."};
+        }
 
         const oldBalanceChange = originalTransaction.type === "EXPENSE" ? -origAmount : origAmount;
         const newBalanceChange = data.type === "EXPENSE" ? -newAmount : newAmount;
-        const netBalanceChange = newBalanceChange - oldBalanceChange;
+        const accountChanged = originalTransaction.accountId !== data.accountId;
 
-        // Update transaction and account balance in a transaction
+        // Update transaction and affected account balance(s) atomically
         const transaction = await runDbTransaction(async (tx) => {
             const updated = await tx.transaction.update({
                 where: {
@@ -165,33 +204,55 @@ export async function updateTransaction(id, data) {
                     userId: user.id
                 },
                 data: {
-                    ...data,
+                    type: data.type,
                     amount: newAmount,
+                    description: data.description || null,
+                    date: data.date,
+                    accountId: data.accountId,
+                    category: data.category,
+                    isRecurring: Boolean(data.isRecurring),
+                    recurringInterval: data.isRecurring ? data.recurringInterval : null,
                     nextRecurringDate: data.isRecurring && data.recurringInterval ? calculateNextRecurringDate(data.date, data.recurringInterval) : null
                 }
             });
 
-            // Update account balance
-            await tx.account.update({
-                where: {
-                    id: data.accountId
-                },
-                data: {
-                    balance: {
-                        increment: netBalanceChange
-                    }
+            if (accountChanged) {
+                await Promise.all([
+                    tx.account.update({
+                        where: { id: originalTransaction.accountId },
+                        data: { balance: { increment: -oldBalanceChange } }
+                    }),
+                    tx.account.update({
+                        where: { id: data.accountId },
+                        data: { balance: { increment: newBalanceChange } }
+                    })
+                ]);
+            } else {
+                const netBalanceChange = newBalanceChange - oldBalanceChange;
+                if (netBalanceChange !== 0) {
+                    await tx.account.update({
+                        where: { id: data.accountId },
+                        data: { balance: { increment: netBalanceChange } }
+                    });
                 }
-            });
+            }
 
             return updated;
         });
 
         revalidatePath("/dashboard");
         revalidatePath(`/account/${data.accountId}`);
+        if (accountChanged) {
+            revalidatePath(`/account/${originalTransaction.accountId}`);
+        }
 
         return {success: true, data: serializeAmount(transaction)};
     } catch (error) {
-        throw new Error(error.message);
+        console.error("updateTransaction error:", error);
+        return {
+            success: false,
+            error: "Could not update your transaction. Please try again."
+        };
     }
 }
 

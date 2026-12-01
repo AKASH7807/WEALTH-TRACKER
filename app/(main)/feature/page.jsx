@@ -52,7 +52,7 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <section className="relative overflow-hidden py-16 sm:py-20">
+    <section className="relative overflow-hidden rounded-3xl py-6 sm:py-12">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 via-white to-violet-50" />
       <div className="absolute -top-40 -left-40 size-[500px] bg-indigo-200/30 blur-[160px] rounded-full" />

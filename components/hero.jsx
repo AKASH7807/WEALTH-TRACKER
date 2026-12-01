@@ -22,7 +22,7 @@ export function HeroSection() {
       setCurrent((c) => (c + 1) % images.length);
     }, 4000);
     return () => clearInterval(id);
-  }, [images.length, isInteracting]);
+  }, [isInteracting]);
 
   // Touch swipe handlers
   const handleTouchStart = (e) => {
@@ -48,7 +48,7 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-r from-indigo-100 via-purple-50 to-indigo-50 dark:from-slate-950 dark:via-purple-950/20 dark:to-slate-950 py-16 sm:py-24">
+    <section className="relative overflow-hidden bg-gradient-to-r from-indigo-100 via-purple-50 to-indigo-50 dark:from-slate-950 dark:via-purple-950/20 dark:to-slate-950 pt-8 pb-14 sm:pt-14 sm:pb-20">
       <div className="container mx-auto px-4 text-center">
         {/* Compact Single-Line Trust Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-100/90 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 shadow-sm text-xs mb-6 backdrop-blur-md">
@@ -96,7 +96,7 @@ export function HeroSection() {
         </div>
 
         {/* Heading with Unique Custom Font */}
-        <h1 className="gradient-title pt-1 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white mb-5 leading-tight">
+        <h1 className="gradient-title pt-1 text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white mb-5 leading-tight">
           Manage Your Finances <br className="hidden sm:inline" />
           <span className="gradient-title text-indigo-600 dark:text-indigo-400">
             Smarter with AI
@@ -104,13 +104,13 @@ export function HeroSection() {
         </h1>
 
         {/* Clean, Readable Description */}
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8 px-2">
+        <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8 px-2">
           An AI-powered finance management platform that helps you track,
           analyze, and optimize your spending with real-time insights.
         </p>
 
         {/* CTA Container with Correct Proportions & Equal Button Sizes */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-sm sm:max-w-none mx-auto mb-12">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full max-w-sm sm:max-w-none mx-auto mb-10 sm:mb-12">
           {/* When User is Logged In -> Go to Dashboard */}
           <SignedIn>
             <Button
@@ -163,12 +163,12 @@ export function HeroSection() {
           </Button>
         </div>
 
-        {/* Dashboard Preview: Mobile Carousel (90vw) & Desktop 4-Col Grid */}
-        <div className="mt-8" ref={imageRef}>
-          {/* Mobile: Centered 90vw carousel with smooth swipe & pill dots */}
+        {/* Dashboard Preview: Mobile Carousel & Desktop 4-Col Grid */}
+        <div className="mt-6 sm:mt-8" ref={imageRef}>
+          {/* Mobile: Centered responsive carousel with smooth swipe & pill dots */}
           <div className="md:hidden">
             <div
-              className="relative overflow-hidden mx-auto w-[90vw] rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70"
+              className="relative overflow-hidden mx-auto w-full max-w-md rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70"
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
               onMouseEnter={() => setIsInteracting(true)}
@@ -178,21 +178,20 @@ export function HeroSection() {
               <div
                 className="flex transition-transform duration-700 ease-in-out"
                 style={{
-                  width: `${images.length * 90}vw`,
-                  transform: `translateX(-${current * 90}vw)`,
+                  transform: `translateX(-${current * 100}%)`,
                 }}
               >
                 {images.map((src, idx) => (
                   <div
                     key={src}
-                    className="flex-shrink-0 w-[90vw] relative overflow-hidden"
-                    style={{ height: "calc(90vw * 9 / 16)" }}
+                    className="w-full shrink-0 relative aspect-video overflow-hidden"
                   >
                     <Image
                       src={src}
                       fill
                       alt={`dashboard-preview-${idx}`}
                       priority={idx === 0}
+                      sizes="(max-width: 768px) 100vw, 448px"
                       className="object-cover"
                     />
                   </div>
@@ -204,6 +203,7 @@ export function HeroSection() {
                 {images.map((_, i) => (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => setCurrent(i)}
                     aria-label={`Go to slide ${i + 1}`}
                     className={`h-2 rounded-full transition-all duration-300 ${
@@ -218,7 +218,7 @@ export function HeroSection() {
           </div>
 
           {/* Desktop: Premium 4-Column Showcase Grid */}
-          <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-6 mx-auto w-[90vw] max-w-[1400px]">
+          <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-6 mx-auto w-full max-w-[1400px]">
             {images.map((src, idx) => (
               <div
                 key={src}

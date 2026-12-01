@@ -98,7 +98,7 @@ export function CreateAccountDrawer({ children }) {
           <Input
             id="name"
             placeholder="e.g. Salary Account, Emergency Fund"
-            className="h-11 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="h-11 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             {...register("name")}
           />
         </div>
@@ -123,7 +123,7 @@ export function CreateAccountDrawer({ children }) {
         >
           <SelectTrigger
             id="type"
-            className="h-11 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="h-11 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/50 px-3.5 text-base sm:text-sm transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           >
             <SelectValue placeholder="Select type" />
           </SelectTrigger>

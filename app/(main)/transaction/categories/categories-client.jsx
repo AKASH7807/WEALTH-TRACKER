@@ -266,7 +266,7 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
       {/* Main Grid: Add Category Form (Left) & Categories List (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Simple Add Category Form */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 space-y-6 min-w-0 w-full">
           <Card className="border-slate-200 shadow-sm rounded-2xl overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-indigo-50/70 to-violet-50/50 border-b border-slate-100 pb-4">
               <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -275,7 +275,7 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
               </CardTitle>
             </CardHeader>
 
-            <CardContent className="p-5 sm:p-6 space-y-4">
+            <CardContent className="p-4 sm:p-6 space-y-4">
               <form onSubmit={handleAddCategory} className="space-y-4">
                 {/* Category Type */}
                 <div className="space-y-1.5">
@@ -321,7 +321,7 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={50}
-                    className="h-11 rounded-xl border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="h-11 w-full min-w-0 rounded-xl border-slate-200 text-base sm:text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                   />
                 </div>
 
@@ -349,15 +349,15 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
         </div>
 
         {/* Right Column: Simple Categories List */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-5 min-w-0 w-full">
           {/* Filter & Search Bar */}
-          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             {/* Filter Tabs */}
-            <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
+            <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setFilterType("ALL")}
-                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
                   filterType === "ALL"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-500 hover:text-slate-900"
@@ -368,7 +368,7 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
               <button
                 type="button"
                 onClick={() => setFilterType("EXPENSE")}
-                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
                   filterType === "EXPENSE"
                     ? "bg-white text-rose-600 shadow-sm"
                     : "text-slate-500 hover:text-slate-900"
@@ -380,7 +380,7 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
               <button
                 type="button"
                 onClick={() => setFilterType("INCOME")}
-                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
                   filterType === "INCOME"
                     ? "bg-white text-emerald-600 shadow-sm"
                     : "text-slate-500 hover:text-slate-900"
@@ -392,13 +392,13 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
             </div>
 
             {/* Search Input */}
-            <div className="relative w-full sm:w-60">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <div className="relative w-full sm:w-60 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
                 placeholder="Search categories..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-9 pl-9 rounded-xl border-slate-200 text-xs focus:border-indigo-500"
+                className="h-10 sm:h-9 w-full min-w-0 pl-9 rounded-xl border-slate-200 text-base sm:text-xs focus:border-indigo-500"
               />
             </div>
           </div>
@@ -430,16 +430,16 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
                 {filteredCategories.map((category) => (
                   <div
                     key={category.id}
-                    className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs transition-all group"
+                    className="flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs transition-all group"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 min-w-0">
                           <p className="text-sm font-semibold text-slate-800 truncate capitalize">
                             {category.name}
                           </p>
                           {category.isCustom && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
                               Custom
                             </span>
                           )}
@@ -447,7 +447,7 @@ export function CategoriesClient({ initialCategories = [], initialHidden = [] })
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                       <Badge
                         variant="outline"
                         className={`text-[10px] uppercase font-bold tracking-wider ${

@@ -875,18 +875,18 @@ export function TransactionTable({
         <BarLoader className="mt-2 rounded-full" width={"100%"} color="#9333ea" />
       )}
 
-      {/* Top Activity Header matching the screenshot */}
-      <div className="flex items-center justify-between pt-1">
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+      {/* Top Activity Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Activity
           </h2>
-          <span className="text-xs font-bold px-2.5 py-0.5 rounded-xl bg-purple-50 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-xl bg-purple-50 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300 shrink-0">
             {filteredAndSortedTransactions.length}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Select Mode Toggle */}
           <Button
             variant={isSelectMode ? "secondary" : "outline"}
@@ -942,10 +942,10 @@ export function TransactionTable({
         </div>
       </div>
 
-      {/* Search Bar + Circular Filter Button (Matching Screenshot) */}
-      <div className="flex items-center gap-2.5">
+      {/* Search Bar + Circular Filter Button */}
+      <div className="flex items-center gap-2 sm:gap-2.5 w-full min-w-0">
         {/* Pill-shaped search bar with purple accent border */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
           <Input
             placeholder="Search transactions"
@@ -954,7 +954,7 @@ export function TransactionTable({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full h-11 pl-10 pr-9 rounded-full border-2 border-purple-500 focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:border-purple-600 text-sm bg-white dark:bg-slate-900 placeholder:text-slate-400 text-slate-900 dark:text-slate-100 shadow-xs"
+            className="w-full min-w-0 h-11 pl-10 pr-9 rounded-full border-2 border-purple-500 focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:border-purple-600 text-base sm:text-sm bg-white dark:bg-slate-900 placeholder:text-slate-400 text-slate-900 dark:text-slate-100 shadow-xs"
           />
           {searchTerm && (
             <button
@@ -985,7 +985,7 @@ export function TransactionTable({
               )}
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 sm:w-88 p-4 rounded-2xl shadow-xl border-slate-200 dark:border-slate-800">
+          <PopoverContent align="end" className="w-[calc(100vw-2rem)] max-w-[340px] sm:w-88 p-4 rounded-2xl shadow-xl border-slate-200 dark:border-slate-800">
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -1174,8 +1174,8 @@ export function TransactionTable({
 
       {/* Bulk Action Banner when in Select Mode */}
       {isSelectMode && (
-        <div className="flex items-center justify-between p-3 bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 rounded-2xl animate-in fade-in">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 rounded-2xl animate-in fade-in">
+          <div className="flex items-center gap-2 min-w-0">
             <Checkbox
               checked={
                 selectedIds.length === paginatedTransactions.length &&
@@ -1183,7 +1183,7 @@ export function TransactionTable({
               }
               onCheckedChange={handleSelectAll}
             />
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
               Select All on this page ({selectedIds.length} selected)
             </span>
           </div>
@@ -1193,7 +1193,7 @@ export function TransactionTable({
               variant="destructive"
               size="sm"
               onClick={handleBulkDelete}
-              className="rounded-full h-8 px-3 text-xs gap-1.5"
+              className="rounded-full h-8 px-3 text-xs gap-1.5 shrink-0"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete ({selectedIds.length})
@@ -1202,11 +1202,11 @@ export function TransactionTable({
         </div>
       )}
 
-      {/* VIEW 1: Activity Feed (Default & matches Screenshot) */}
+      {/* VIEW 1: Activity Feed */}
       {viewMode === "activity" ? (
         <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xs divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
           {paginatedTransactions.length === 0 ? (
-            <div className="py-12 text-center text-muted-foreground space-y-2">
+            <div className="py-12 text-center text-muted-foreground space-y-2 px-4">
               <p className="text-sm font-medium">No transactions found</p>
               {(searchTerm || typeFilter || categoryFilter || recurringFilter) && (
                 <Button variant="outline" size="sm" onClick={handleClearFilters} className="rounded-full">
@@ -1232,15 +1232,15 @@ export function TransactionTable({
                   }}
                   onClick={() => handleRowClick(transaction)}
                   className={cn(
-                    "flex items-center justify-between p-3.5 sm:p-4 transition-colors cursor-pointer select-none active:bg-slate-50 dark:active:bg-slate-800/60 hover:bg-slate-50/80 dark:hover:bg-slate-800/40",
+                    "flex items-center justify-between gap-2 p-3 sm:p-4 transition-colors cursor-pointer select-none active:bg-slate-50 dark:active:bg-slate-800/60 hover:bg-slate-50/80 dark:hover:bg-slate-800/40",
                     isSelected && "bg-purple-50/60 dark:bg-purple-950/30"
                   )}
                 >
                   {/* Left: Avatar + Title + Subtitle */}
-                  <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
                     {/* Checkbox if in Select Mode */}
                     {isSelectMode && (
-                      <div onClick={(e) => e.stopPropagation()}>
+                      <div onClick={(e) => e.stopPropagation()} className="shrink-0">
                         <Checkbox
                           checked={isSelected}
                           onCheckedChange={() => handleSelect(transaction.id)}
@@ -1252,7 +1252,7 @@ export function TransactionTable({
                     {renderTransactionAvatar(transaction)}
 
                     {/* Details: Title & Subtitle */}
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug truncate">
                         {transaction.description || "Untitled Transaction"}
                       </div>
@@ -1284,11 +1284,11 @@ export function TransactionTable({
                   </div>
 
                   {/* Right: Amount & Action dots */}
-                  <div className="flex items-center gap-3 shrink-0 pl-3">
+                  <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 pl-1 sm:pl-3">
                     <div className="text-right">
                       <div
                         className={cn(
-                          "font-bold text-base sm:text-lg tracking-tight",
+                          "font-bold text-sm sm:text-lg tracking-tight whitespace-nowrap",
                           isIncome
                             ? "text-emerald-600 dark:text-emerald-400"
                             : "text-rose-600 dark:text-rose-400"
@@ -1306,7 +1306,8 @@ export function TransactionTable({
                         setConfirmDelete(false);
                         setActionTransaction(transaction);
                       }}
-                      className="p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                      aria-label="Transaction options"
+                      className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
                       title="Options"
                     >
                       <MoreVertical className="h-4 w-4" />

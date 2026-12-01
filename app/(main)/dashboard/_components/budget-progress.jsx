@@ -106,16 +106,17 @@ export function BudgetProgress({ initialBudget, currentExpenses = 0 }) {
       <CardContent className="pt-4 flex-1 flex flex-col justify-between space-y-4">
         {/* Editing mode or overview */}
         {isEditing ? (
-          <div className="space-y-3 py-2">
+          <div className="space-y-3 py-2 min-w-0">
             <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               Set New Monthly Limit (₹)
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Input
                 type="number"
+                inputMode="decimal"
                 value={newBudget}
                 onChange={(e) => setNewBudget(e.target.value)}
-                className="h-10 rounded-xl border-slate-200 dark:border-slate-800 text-sm font-semibold"
+                className="flex-1 min-w-0 h-10 rounded-xl border-slate-200 dark:border-slate-800 text-base sm:text-sm font-semibold"
                 placeholder="e.g. 50000"
                 autoFocus
                 disabled={isLoading}
@@ -124,7 +125,7 @@ export function BudgetProgress({ initialBudget, currentExpenses = 0 }) {
                 size="sm"
                 onClick={handleUpdateBudget}
                 disabled={isLoading}
-                className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white h-10 px-3"
+                className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white h-10 px-3 shrink-0"
               >
                 <Check className="h-4 w-4" />
               </Button>
@@ -133,7 +134,7 @@ export function BudgetProgress({ initialBudget, currentExpenses = 0 }) {
                 size="sm"
                 onClick={handleCancel}
                 disabled={isLoading}
-                className="rounded-xl h-10 px-3"
+                className="rounded-xl h-10 px-3 shrink-0"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -143,8 +144,8 @@ export function BudgetProgress({ initialBudget, currentExpenses = 0 }) {
           <div className="space-y-3">
             {initialBudget ? (
               <>
-                <div className="flex items-baseline justify-between">
-                  <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="min-w-0">
                     <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                       ₹{formatINR(currentExpenses)}
                     </span>

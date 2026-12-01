@@ -27,7 +27,7 @@ export default async function AddTransactionPage({ searchParams }) {
   const descriptionSuggestions = suggestionsResult?.data || [];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-0 sm:px-2 py-1 sm:py-4 space-y-5 sm:space-y-6 w-full min-w-0">
       {/* Top Navigation & Header */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -40,24 +40,24 @@ export default async function AddTransactionPage({ searchParams }) {
           </Link>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-slate-200/80">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100/80 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200/80">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100/80 shadow-sm">
               {isEdit ? (
                 <Edit3 className="h-5 w-5" />
               ) : (
                 <PlusCircle className="h-5 w-5" />
               )}
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight truncate">
                 {isEdit ? "Edit Transaction" : "New Transaction"}
               </h1>
             </div>
           </div>
 
           <span
-            className={`self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
+            className={`self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
               isEdit
                 ? "bg-amber-50 text-amber-700 border border-amber-200"
                 : "bg-indigo-50 text-indigo-700 border border-indigo-200"

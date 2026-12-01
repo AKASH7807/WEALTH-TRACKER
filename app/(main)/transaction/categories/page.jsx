@@ -13,7 +13,7 @@ export default async function CategoriesPage() {
   const result = await getUserCategories();
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="max-w-6xl mx-auto px-0 sm:px-2 py-1 sm:py-4 w-full min-w-0">
       <CategoriesClient
         initialCategories={result.data || []}
         initialHidden={result.hiddenCategories || []}

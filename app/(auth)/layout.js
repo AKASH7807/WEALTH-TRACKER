@@ -8,7 +8,7 @@ const AuthLayout = ({ children }) => {
   }, []);
 
   return (
-    <div className="relative min-h-[calc(100vh-70px)] w-full flex items-center justify-center px-4 py-8 sm:py-12 bg-gradient-to-br from-slate-50 via-indigo-50/40 to-violet-50/30 overflow-hidden">
+    <div className="relative min-h-[calc(100dvh-64px)] sm:min-h-[calc(100dvh-70px)] w-full flex items-center justify-center px-4 py-6 sm:py-12 bg-gradient-to-br from-slate-50 via-indigo-50/40 to-violet-50/30 overflow-hidden">
       {/* Decorative ambient background glows */}
       <div
         aria-hidden="true"

@@ -90,7 +90,7 @@ export default function RootLayout({ children }) {
           <Header />
 
           {/* Main Content */}
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 w-full min-w-0">{children}</main>
 
           {/* Toast Notifications */}
           <Toaster richColors />
